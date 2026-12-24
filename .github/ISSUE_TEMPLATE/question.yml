@@ -1,0 +1,11 @@
+name: Question
+description: Ask how to install, set up, or use Relais.
+labels: ["question"]
+body:
+  - type: textarea
+    id: question
+    attributes:
+      label: Your question
+      description: What are you trying to do, and what have you tried?
+    validations:
+      required: true
