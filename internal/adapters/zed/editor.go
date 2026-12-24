@@ -42,8 +42,8 @@ func (e *Editor) Run(ctx context.Context, input application.EditorInput) error {
 	cmd.Dir = input.Project
 
 	cmd.Env = append(os.Environ(), "ZED_STATELESS=1")
-	cmd.Stdout = os.Stdout
-
+	// Reserve stdout for the launch result consumed by the Rex action.
+	cmd.Stdout = os.Stderr
 	cmd.Stderr = os.Stderr
 
 	err = cmd.Start()
@@ -57,8 +57,20 @@ func (e *Editor) Run(ctx context.Context, input application.EditorInput) error {
 
 		go func() {
 			err := enterFullscreen(fullscreenCtx, cmd.Process.Pid)
-			if err != nil && fullscreenCtx.Err() == nil {
+			if fullscreenCtx.Err() != nil {
+				return
+			}
+
+			status := "ready"
+
+			if err != nil {
 				fmt.Fprintln(os.Stderr, err)
+				status = fullscreenWarning(err)
+			}
+
+			_, err = fmt.Fprintln(os.Stdout, status)
+			if err != nil {
+				fmt.Fprintln(os.Stderr, "report fullscreen result:", err)
 			}
 		}()
 	}

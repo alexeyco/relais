@@ -59,6 +59,7 @@ directory when one exists.
 
 - **WHEN** macOS prevents fullscreen automation
 - **THEN** the review remains available in a regular Zed window
+- **AND** Rex reports the missing permission when the launcher identifies it
 
 ### End the review with its window
 

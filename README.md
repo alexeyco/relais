@@ -14,7 +14,7 @@ its installer and a published tag from [Releases][releases].
 
 ```lua
 local amber = dofile(os.getenv("HOME") .. "/.local/share/rex/amber/amber.lua")
-local relais_version = "v0.1.0"
+local relais_version = "v0.1.1"
 
 amber.setup({
   plugins = {
@@ -55,9 +55,10 @@ change `relais_version`, reload the Rex configuration, and run
 Relais delivers each request to the original agent, which can edit project files
 and return a textual answer using the bundled `relais reply` command. Zed
 displays the answer in the Agent Panel. On macOS, the launcher attempts to put
-the review window in fullscreen using Accessibility. The review still opens if
-macOS denies access. The review window uses its own copies of the installed
-extensions and shares their downloaded language servers.
+the review window in fullscreen using Accessibility. If macOS denies access, the
+review opens in a regular window and Rex reports which permission to grant to
+Rex Server. The review window uses its own copies of the installed extensions
+and shares their downloaded language servers.
 
 One review handles one request at a time. If the origin agent is busy, Relais
 waits for it to become available. If its foreground process changes, Relais
