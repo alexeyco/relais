@@ -24,6 +24,27 @@ local function detect_agent(ctx, foreground)
   end
 end
 
+local function wait_for_launch(handle, read_output)
+  -- Rex delivers output during wait. Stop at the first complete line,
+  -- without waiting for the review window to close.
+  for _ = 1, 150 do
+    local result = handle:wait(0.1)
+    if result then
+      if not result.ok then
+        error("Relais could not start: " .. (result.stderr or ""), 0)
+      end
+      return
+    end
+    local status = read_output():match("^([^\n]+)\n")
+    if status == "ready" then
+      return
+    end
+    if status then
+      error("Relais opened in a regular window. " .. status, 0)
+    end
+  end
+end
+
 function M.setup(opts)
   opts = opts or {}
   local binary = opts.binary or directory .. "../bin/relais"
@@ -61,6 +82,7 @@ function M.setup(opts)
       end
       local root = git.stdout:gsub("[\r\n]+$", "")
 
+      local output = ""
       local handle, err = rex.exec.start({
         binary, "review",
         "--session", ctx.session_id,
@@ -71,17 +93,16 @@ function M.setup(opts)
       }, {
         cwd = root,
         detach = true,
-        stdout = false,
+        stdout = function(chunk)
+          output = output .. chunk
+        end,
       })
       if not handle then
         error("Could not launch Relais: " .. tostring(err), 0)
       end
 
-      local result = handle:wait(0.3)
-      if result and not result.ok then
-        error("Relais could not start: " .. (result.stderr or ""), 0)
-      end
       reviews[ctx.block_id] = handle
+      wait_for_launch(handle, function() return output end)
     end,
   })
   rex.bind(opts.key or "cmd+shift+r", "relais")

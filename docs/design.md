@@ -33,9 +33,11 @@ links to the usual Zed installation's `extensions/work` directory when present,
 so all windows share downloaded language servers and other extension work files.
 It registers Relais as a custom external agent using the bundled executable and
 captured origin, and launches Zed with `ZED_STATELESS=1`. Zed uses an in-memory
-database in this mode. The review profile disables Zed application updates.
-Closing the last window makes the dedicated process exit and the launcher
-removes the temporary directory.
+database in this mode. The review profile disables Zed application updates. The
+launcher reports the fullscreen result on stdout. The Rex action reads the first
+complete line for up to 15 seconds and reports a warning if macOS denies access.
+The detached launcher keeps the review running. Closing the last window makes
+the dedicated process exit and the launcher removes the temporary directory.
 
 ## Request and reply
 

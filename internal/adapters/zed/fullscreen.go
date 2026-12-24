@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os/exec"
 	"strconv"
+	"strings"
 	"time"
 )
 
@@ -39,4 +40,15 @@ func enterFullscreen(ctx context.Context, pid int) error {
 	}
 
 	return nil
+}
+
+func fullscreenWarning(err error) string {
+	switch {
+	case strings.Contains(err.Error(), "(-25211)"):
+		return "Allow Rex Server in System Settings > Privacy & Security > Accessibility."
+	case strings.Contains(err.Error(), "(-1743)"):
+		return "Allow Rex Server to control System Events in System Settings > Privacy & Security > Automation."
+	default:
+		return "Could not enter fullscreen. Use Control+Command+F in Zed."
+	}
 }

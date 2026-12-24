@@ -1,8 +1,12 @@
-local action, key, launch
+local action, key, launch, chunks
 local calls = {}
 local handle = {
   running = function() return true end,
-  wait = function() return nil, "timeout" end,
+  wait = function()
+    assert(#chunks > 0, "action waited past the launch result")
+    launch.stdout(table.remove(chunks, 1))
+    return nil, "timeout"
+  end,
 }
 
 rex = {
@@ -32,6 +36,7 @@ local exec = rex.exec
 rex.exec = setmetatable({
   start = function(argv, opts)
     launch = argv
+    launch.stdout = opts.stdout
     assert(opts.cwd == "/project" and opts.detach)
     return handle
   end,
@@ -41,10 +46,17 @@ local plugin = dofile("lua/relais.lua")
 plugin.setup({ binary = "/bin/relais" })
 assert(key == "cmd+shift+r")
 local ctx = { session_id = "session:origin", block_id = "block:origin" }
+chunks = { "rea", "dy\n" }
 action.run(ctx)
 assert(table.concat(calls, ",") == "process,program_status")
 assert(table.concat(launch, "|") ==
   "/bin/relais|review|--session|session:origin|--block|block:origin|--agent|codex|--pid|123|--project|/project")
 local ok, err = pcall(action.run, ctx)
+assert(not ok and tostring(err):find("already open", 1, true))
+plugin.setup({ binary = "/bin/relais" })
+chunks = { "Allow Rex Server in Accessibility.\n" }
+ok, err = pcall(action.run, ctx)
+assert(not ok and tostring(err):find("Allow Rex Server in Accessibility.", 1, true))
+ok, err = pcall(action.run, ctx)
 assert(not ok and tostring(err):find("already open", 1, true))
 print("Relais Lua tests passed")
