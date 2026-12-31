@@ -23,7 +23,7 @@ jobs:
       - uses: leafo/gh-actions-lua@v13
         with:
           luaVersion: "5.1.5"
-      - uses: golangci/golangci-lint-action@v9
+      - uses: golangci/golangci-lint-action@v10
         with:
           install-only: true
           version: v2.16.0
